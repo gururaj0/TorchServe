@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: torchserve
+  labels:
+    app: torchserve
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: torchserve
+  template:
+    metadata:
+      labels:
+        app: torchserve
+    spec:
+      nodeSelector:
+        nodepool: torchserve
+      tolerations:
+        - key: "nvidia.com/gpu"
+          operator: "Exists"
+          effect: "NoSchedule"
+      imagePullSecrets:
+        - name: ocir-creds
+      containers:
+        - name: torchserve
+          image: ocir.us-ashburn-1.oci.oraclecloud.com/idug9ggm4eiw/voicemorphing_base_torchserve:2.0.0
+          ports:
+            - containerPort: 8080
+            - containerPort: 8081
+            - containerPort: 8082
+            - containerPort: 7070
+            - containerPort: 7071
+          env:
+            - name: GPUS__DEVICES
+              value: "0"
+            - name: METRICS_MODE
+              value: "logical"  # or "endpoint"
+            - name: ENABLE_METRICS_API
+              value: "true"  
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+          volumeMounts:
+            - name: models-volume
+              mountPath: /home/model-server/model-store
+      volumes:
+        - name: models-volume
+          persistentVolumeClaim:
+            claimName: fss-voiceengine-models

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: config-properties
+  namespace: default # Adjust the namespace as necessary
+data:
+  config.properties: |
+    inference_address=http://0.0.0.0:8080
+    management_address=http://0.0.0.0:8081
+    metrics_address=http://0.0.0.0:8082
+    number_of_netty_threads=32
+    job_queue_size=1000
+    model_store=/home/model-server/model-store
+    workflow_store=/home/model-server/wf-store
+    install_py_dep_per_model=true
+    max_request_size=196605000
+    max_response_size=196605000
+    default_workers_per_model=1
+    job_queue_size=100
+    metrics_mode=logical
+    load_models=/home/model-server/model-store/multispk_20250121_tts.mar
